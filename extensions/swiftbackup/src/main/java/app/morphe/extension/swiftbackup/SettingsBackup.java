@@ -34,7 +34,7 @@ public final class SettingsBackup {
     /** Capture the same model and Gson configuration as the app's bt7 export coroutine, off the main thread. */
     private static String capture() throws Exception {
         Object model = Class.forName(MODEL).getConstructor().newInstance();
-        Object gson = Class.forName("w14").getMethod("d").invoke(null);
+        Object gson = Class.forName("n84").getMethod("d").invoke(null);
         String json = (String) gson.getClass().getMethod("i", Object.class).invoke(gson, model);
         validateSettings(new JSONObject(json));
         return json;
@@ -84,7 +84,7 @@ public final class SettingsBackup {
 
     /** Use the native importer, which restores settings/favorites/blacklist and then restarts Swift Backup. */
     private static void restore(String snapshot) throws Exception {
-        Object gson = Class.forName("w14").getMethod("c").invoke(null);
+        Object gson = Class.forName("n84").getMethod("c").invoke(null);
         Class<?> model = Class.forName(MODEL);
         Object data = gson.getClass().getMethod("c", String.class, Class.class).invoke(gson, decode(snapshot).toString(), model);
         model.getMethod("restore").invoke(data);
@@ -160,7 +160,7 @@ public final class SettingsBackup {
         } catch (Exception error) { message(context, error.getMessage()); }
     }
 
-    /** Reflect only members verified in the 5.1.0 APK; traverse class hierarchy so PreferenceGroup members are found. */
+    /** Reflect only members verified in the 5.1.1 APK; traverse class hierarchy so PreferenceGroup members are found. */
     private static Field field(Object target, String name) throws Exception {
         Class<?> current = target instanceof Class ? (Class<?>) target : target.getClass();
         Field field = null;
@@ -188,9 +188,9 @@ public final class SettingsBackup {
     public static void attach(Object fragment) {
         MAIN.post(() -> {
             try {
-                Method jMethod = fragment.getClass().getMethod("j", String.class);
-                jMethod.setAccessible(true);
-                Object export = jMethod.invoke(fragment, "export_settings");
+                Method findPreference = fragment.getClass().getMethod("k", String.class);
+                findPreference.setAccessible(true);
+                Object export = findPreference.invoke(fragment, "export_settings");
                 if (export == null) return;
                 Object parent = field(export, "a0").get(export);
                 if (parent == null) return;
@@ -216,7 +216,7 @@ public final class SettingsBackup {
                     layoutRes = context.getResources().getIdentifier("preference_segmented", "layout", context.getPackageName());
                 }
                 if (layoutRes == 0) {
-                    layoutRes = 0x7f0d0145; // Verified R.layout.preference_segmented in 5.1.0
+                    layoutRes = 0x7f0d0151; // Verified R.layout.preference_segmented in 5.1.1
                 }
                 field(row, "W").setInt(row, layoutRes);
                 field(row, "R").setBoolean(row, true);
@@ -230,7 +230,7 @@ public final class SettingsBackup {
                     iconRes = context.getResources().getIdentifier("ic_cloud_filled", "drawable", context.getPackageName());
                 }
                 if (iconRes == 0) {
-                    iconRes = 0x7f08011b; // Verified R.drawable.ic_cloud_upload in 5.1.0
+                    iconRes = 0x7f080125; // Verified R.drawable.ic_cloud_upload in 5.1.1
                 }
                 field(row, "q").setInt(row, iconRes);
                 try {
@@ -247,9 +247,9 @@ public final class SettingsBackup {
                     }
                 }
                 field(row, "a0").set(row, parent);
-                Class<?> listener = Class.forName("t36");
+                Class<?> listener = Class.forName("pc6");
                 field(row, "f").set(row, Proxy.newProxyInstance(listener.getClassLoader(), new Class<?>[]{listener}, (proxy, method, args) -> {
-                    if (method.getName().equals("d")) { show(context); return true; }
+                    if (method.getName().equals("e")) { show(context); return true; }
                     if (method.getName().equals("hashCode")) return System.identityHashCode(proxy);
                     if (method.getName().equals("equals")) return proxy == args[0];
                     return "Morphe cloud settings backup";

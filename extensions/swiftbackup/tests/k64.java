@@ -1,5 +1,5 @@
 /** Model the verified public token-provider fields without substituting the production REST implementation. */
-public final class d04 {
+public final class k64 {
     public final Provider a = new Provider(false);
     public final Provider b = new Provider(true);
     public static int refreshes;

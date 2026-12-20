@@ -30,7 +30,6 @@ object BlacklistAddLimitFingerprint : Fingerprint(
 
 /** The per-app overflow menu has its own gate, separate from the blacklist screen's add button. */
 object BlacklistAppMenuLimitFingerprint : Fingerprint(
-    definingClass = "Lpj;",
     name = "invokeSuspend",
     returnType = "Ljava/lang/Object;",
     parameters = listOf("Ljava/lang/Object;"),
@@ -45,7 +44,7 @@ object BlacklistAppMenuLimitFingerprint : Fingerprint(
 
 /** Selection changes enforce the maximum again and refresh the selection counter in the dialog. */
 object BlacklistSelectionLimitFingerprint : Fingerprint(
-    definingClass = "Lsr0;",
+    definingClass = "Lxt0;",
     name = "onClick",
     parameters = listOf("Landroid/content/DialogInterface;", "I", "Z"),
     returnType = "V",
@@ -54,7 +53,7 @@ object BlacklistSelectionLimitFingerprint : Fingerprint(
 
 /** Pin counter-only edits to the verified shared callback branches; other callbacks also use the number 100. */
 object BlacklistToolbarCountFingerprint : Fingerprint(
-    definingClass = "Lhj;",
+    definingClass = "Lwt0;",
     name = "invoke",
     parameters = listOf("Ljava/lang/Object;"),
     returnType = "Ljava/lang/Object;",
@@ -63,7 +62,7 @@ object BlacklistToolbarCountFingerprint : Fingerprint(
 
 /** The initial multi-selection dialog title has a separate maximum from its item-change listener. */
 object BlacklistDialogCountFingerprint : Fingerprint(
-    definingClass = "Lox;",
+    definingClass = "Le7;",
     name = "invoke",
     parameters = listOf("Ljava/lang/Object;"),
     returnType = "Ljava/lang/Object;",

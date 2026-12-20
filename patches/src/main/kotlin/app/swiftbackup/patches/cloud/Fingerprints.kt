@@ -5,9 +5,9 @@ import app.morphe.patcher.methodCall
 import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.AccessFlags
 
-/** The 5.1.0 repository loads the blacklist on demand during onboarding. */
+/** The 5.1.1 repository loads the blacklist on demand during onboarding. */
 object BlacklistFetchFingerprint : Fingerprint(
-    definingClass = "Lgs0;",
+    definingClass = "Llu0;",
     name = "b",
     returnType = "Z",
     parameters = listOf(),
@@ -16,7 +16,7 @@ object BlacklistFetchFingerprint : Fingerprint(
 
 /** Signed-in edits otherwise replace the entire blacklist through the stock Firebase writer. */
 object BlacklistSaveFingerprint : Fingerprint(
-    definingClass = "Lgs0;",
+    definingClass = "Llu0;",
     name = "d",
     returnType = "V",
     parameters = listOf("Lorg/swiftapps/swiftbackup/blacklist/data/BlacklistData;", "Z"),
@@ -25,8 +25,7 @@ object BlacklistSaveFingerprint : Fingerprint(
 
 /** The single-app removal listener still has the actual removed app before constructing the list. */
 object BlacklistRemoveFingerprint : Fingerprint(
-    definingClass = "Lns0;",
-    name = "j",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
     returnType = "V",
     parameters = listOf("Lorg/swiftapps/swiftbackup/blacklist/data/BlacklistApp;", "Ljava/util/ArrayList;")
 )
@@ -40,12 +39,12 @@ object BlacklistImportFingerprint : Fingerprint(
 )
 
 /**
- * wz5.e(action, path, data, hash, callback): PersistentConnection.putInternal — the single outgoing
+ * q86.e(action, path, data, hash, callback): PersistentConnection.putInternal — the single outgoing
  * write (setValue "p", updateChildren "m", transaction compare-and-put all funnel through it).
- * Firebase SDK is R8-obfuscated; names are pinned to 5.1.0.
+ * Firebase SDK is R8-obfuscated; names are pinned to 5.1.1.
  */
 object PersistentConnectionPutFingerprint : Fingerprint(
-    definingClass = "Lwz5;",
+    definingClass = "Lq86;",
     name = "e",
     returnType = "V",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
@@ -54,12 +53,12 @@ object PersistentConnectionPutFingerprint : Fingerprint(
         "Ljava/util/ArrayList;",
         "Ljava/lang/Object;",
         "Ljava/lang/String;",
-        "Lcl6;"
+        "Ltu6;"
     )
 )
 
 /**
- * w8.run(): shared R8 runnable whose Repo branch is Repo.deferredInitialization (creates the
+ * zw3.run(): shared R8 runnable whose Repo branch is Repo.deferredInitialization (creates the
  * connection + both sync trees, restores persisted writes, resets .info/connected).
  * Pinned by a string unique to that branch.
  */
@@ -73,15 +72,15 @@ object RepoDeferredInitFingerprint : Fingerprint(
 )
 
 /**
- * Pins ua1.q(eb2) -> ji: the snapshot-to-app mapper used exclusively by CloudAppsRepo.
+ * Pins xc1.t(ue2) -> cj: the snapshot-to-app mapper used exclusively by CloudAppsRepo.
  * We identify the method by its signature and calls to AppCloudBackups.fromSnapshot
- * and ji.fromCloudBackups, avoiding brittle reliance on the obfuscated class name (ua1)
+ * and ji.fromCloudBackups, avoiding brittle reliance on the obfuscated class name (xc1)
  * while targeting the single method where cloud backups are filtered against blacklist
  * and system-app display rules.
  */
 object CloudAppsFilterFingerprint : Fingerprint(
-    returnType = "Lji;",
-    parameters = listOf("Leb2;"),
+    returnType = "Lcj;",
+    parameters = listOf("Lue2;"),
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
     filters = listOf(
         methodCall(
@@ -89,7 +88,7 @@ object CloudAppsFilterFingerprint : Fingerprint(
             name = "fromSnapshot"
         ),
         methodCall(
-            definingClass = "Lji\$a;",
+            definingClass = "Lcj\$a;",
             name = "fromCloudBackups"
         )
     )
@@ -97,7 +96,7 @@ object CloudAppsFilterFingerprint : Fingerprint(
 
 /**
  * Pinned by return type WifiCloudDetails and string filters "wifi" and "WifiHelper".
- * Targets us8.c(): the static Firebase lookup for cloud WiFi backup details.
+ * Targets c49.c(): the static Firebase lookup for cloud WiFi backup details.
  */
 object WifiCloudDetailsLookupFingerprint : Fingerprint(
     returnType = "Lorg/swiftapps/swiftbackup/model/firebase/WifiCloudDetails;",

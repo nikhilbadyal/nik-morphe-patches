@@ -356,7 +356,7 @@ public final class LocalDb {
         }
 
         // The patch injects this static transport independently of Repo initialization; no Cloud-tab visit is needed.
-        if (helper == null) helper = Class.forName("wz5");
+        if (helper == null) helper = Class.forName("q86");
         byte[] remote = (byte[]) helper.getMethod("morpheCloudDownload").invoke(null);
         if (remote == null) remote = gDriveDownload();
         if (remote == null) return;
@@ -697,12 +697,12 @@ public final class LocalDb {
      * the remote main backup folder ID, and the active OAuth access token.
      */
     private static class DriveContext {
-        final Object d04;
+        final Object drive;
         final String folderId;
         String token;
 
-        DriveContext(Object d04, String folderId, String token) {
-            this.d04 = d04;
+        DriveContext(Object drive, String folderId, String token) {
+            this.drive = drive;
             this.folderId = folderId;
             this.token = token;
         }
@@ -710,38 +710,38 @@ public final class LocalDb {
 
     /**
      * Resolves the Google Drive context reflectively from Swift Backup's obfuscated classes.
-     * Uses qb1 (cloud connection manager) and fu3 (Google Drive client) to extract d04 (Drive REST client)
+     * Uses td1 (cloud connection manager) and j04 (Google Drive client) to extract k64 (Drive REST client)
      * and the active OAuth Bearer token. Returns null if Google Drive is not currently connected/authorized.
      */
     private static DriveContext getDriveContext() {
         try {
-            Class<?> qb1 = Class.forName("qb1");
-            Method isAuth = qb1.getMethod("d");
+            Class<?> manager = Class.forName("td1");
+            Method isAuth = manager.getMethod("e");
             if (!Boolean.TRUE.equals(isAuth.invoke(null))) return null;
 
-            Object client = qb1.getMethod("c").invoke(null);
+            Object client = manager.getMethod("d").invoke(null);
             if (client == null) return null;
 
-            // Swift Backup 5.1.0: fu3 is the Google Drive GClient implementation
-            if (!"fu3".equals(client.getClass().getName())) {
+            // Swift Backup 5.1.1: j04 is the Google Drive GClient implementation
+            if (!"j04".equals(client.getClass().getName())) {
                 return null;
             }
 
-            Field hField = client.getClass().getField("h");
-            Object d04 = hField.get(client);
-            if (d04 == null) return null;
+            Field driveField = client.getClass().getField("i");
+            Object drive = driveField.get(client);
+            if (drive == null) return null;
 
-            Method getFolderId = qb1.getMethod("j");
+            Method getFolderId = manager.getMethod("k");
             String folderId = (String) getFolderId.invoke(null);
             if (folderId == null || folderId.trim().isEmpty()) return null;
 
-            String token = getDriveToken(d04);
+            String token = getDriveToken(drive);
             if (token == null || token.trim().isEmpty()) {
-                token = refreshDriveToken(d04);
+                token = refreshDriveToken(drive);
             }
             if (token == null || token.trim().isEmpty()) return null;
 
-            return new DriveContext(d04, folderId, token);
+            return new DriveContext(drive, folderId, token);
         } catch (Throwable t) {
             log("getDriveContext failed", t);
         }
@@ -749,12 +749,12 @@ public final class LocalDb {
     }
 
     /**
-     * Retrieves the current OAuth bearer token from d04's token provider function (d04.a).
+     * Retrieves the current OAuth bearer token from k64's token provider function (k64.a).
      */
-    private static String getDriveToken(Object d04) {
+    private static String getDriveToken(Object drive) {
         try {
-            Field aField = d04.getClass().getField("a");
-            Object invokable = aField.get(d04);
+            Field aField = drive.getClass().getField("a");
+            Object invokable = aField.get(drive);
             Method m = invokable.getClass().getMethod("invoke");
             return (String) m.invoke(invokable);
         } catch (Throwable t) {
@@ -764,16 +764,16 @@ public final class LocalDb {
     }
 
     /**
-     * Refreshes the OAuth token via d04's refresh function (d04.b) and returns the updated token.
+     * Refreshes the OAuth token via k64's refresh function (k64.b) and returns the updated token.
      */
-    private static String refreshDriveToken(Object d04) {
+    private static String refreshDriveToken(Object drive) {
         try {
-            Field bField = d04.getClass().getField("b");
-            Object invokable = bField.get(d04);
+            Field bField = drive.getClass().getField("b");
+            Object invokable = bField.get(drive);
             Method m = invokable.getClass().getMethod("invoke");
             Boolean ok = (Boolean) m.invoke(invokable);
             if (Boolean.TRUE.equals(ok)) {
-                return getDriveToken(d04);
+                return getDriveToken(drive);
             }
         } catch (Throwable t) {
             log("refreshDriveToken failed", t);
@@ -824,7 +824,7 @@ public final class LocalDb {
             try {
                 int code = conn.getResponseCode();
                 if (code == 401 && attempt == 0) {
-                    ctx.token = refreshDriveToken(ctx.d04);
+                    ctx.token = refreshDriveToken(ctx.drive);
                     if (ctx.token == null) throw new java.io.IOException("Drive token refresh failed");
                     continue;
                 }
@@ -939,7 +939,7 @@ public final class LocalDb {
                 try {
                     int code = conn.getResponseCode();
                     if (code == 401 && attempt == 0) {
-                        ctx.token = refreshDriveToken(ctx.d04);
+                        ctx.token = refreshDriveToken(ctx.drive);
                         if (ctx.token == null) return null;
                         continue;
                     }
@@ -999,7 +999,7 @@ public final class LocalDb {
                 }
                 int code = conn.getResponseCode();
                 if (code == 401 && attempt == 0) {
-                    ctx.token = refreshDriveToken(ctx.d04);
+                    ctx.token = refreshDriveToken(ctx.drive);
                     if (ctx.token == null) return false;
                     continue;
                 }

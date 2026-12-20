@@ -9,7 +9,7 @@ import java.util.*;
 /** Verify all six blacklist cap/counter sites directly in an APK, including the previously missed multi-selection listener. */
 class BlacklistLimitDexTest {
     public static void main(String[] args) throws Exception {
-        Map<String,String> targets = Map.of("Les0;","a", "Lnf;","onClick", "Lpj;","invokeSuspend", "Lsr0;","onClick", "Lhj;","invoke", "Lox;","invoke");
+        Map<String,String> targets = Map.of("Liu0;","a", "Lss;","onClick", "Lgk;","invokeSuspend", "Lxt0;","onClick", "Lwt0;","invoke", "Le7;","invoke");
         Set<String> verified = new HashSet<>();
         var container = DexFileFactory.loadDexContainer(new File(args[0]), Opcodes.getDefault());
         for (String entry : container.getDexEntryNames()) {
@@ -30,7 +30,7 @@ class BlacklistLimitDexTest {
                             if (text.getString().equals(" (1000/1000)")) newMessage = true;
                         }
                     }
-                    if (thousand != 1 || (!cls.getType().equals("Lhj;") && !cls.getType().equals("Lox;") && hundred != 0) || (cls.getType().equals("Lnf;") && !newMessage)) {
+                    if (thousand != 1 || (!cls.getType().equals("Lwt0;") && !cls.getType().equals("Le7;") && hundred != 0) || (cls.getType().equals("Lss;") && !newMessage)) {
                         throw new AssertionError(cls.getType()+": new="+thousand+" old="+hundred);
                     }
                     if (!verified.add(cls.getType())) throw new AssertionError("Duplicate target class");

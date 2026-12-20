@@ -32,21 +32,21 @@ val swiftBackupCloudWifiPatch = bytecodePatch(
         // Uses the existing 4-register frame (v0..v3) for scratch objects and the 64-bit size pair.
         method.addInstructionsWithLabels(0, """
             # Intent: First attempt reading cached metadata from Firebase / LocalDb at users/<uid>/cloud_v1/<cloud_dir>/wifi.
-            invoke-static {}, Lre3;->g()Lzc2;
+            invoke-static {}, Lkk3;->f()Lug2;
             move-result-object v0
             const-string v1, "wifi"
-            invoke-virtual {v0, v1}, Lzc2;->d(Ljava/lang/String;)Lzc2;
+            invoke-virtual {v0, v1}, Lug2;->d(Ljava/lang/String;)Lug2;
             move-result-object v0
             const/4 v1, 0x1
-            invoke-static {v0, v1}, Lcf3;->a(Lzc2;Z)Ll73;
+            invoke-static {v0, v1}, Lkl3;->a(Lug2;Z)Lat8;
             move-result-object v0
-            instance-of v1, v0, Lxe3;
+            instance-of v1, v0, Lbl3;
             if-eqz v1, :do_cloud_discovery
 
-            check-cast v0, Lxe3;
-            iget-object v0, v0, Lxe3;->n:Leb2;
+            check-cast v0, Lbl3;
+            iget-object v0, v0, Lbl3;->l:Lue2;
             const-class v1, Lorg/swiftapps/swiftbackup/model/firebase/WifiCloudDetails;
-            invoke-virtual {v0, v1}, Leb2;->c(Ljava/lang/Class;)Ljava/lang/Object;
+            invoke-virtual {v0, v1}, Lue2;->c(Ljava/lang/Class;)Ljava/lang/Object;
             move-result-object v0
             check-cast v0, Lorg/swiftapps/swiftbackup/model/firebase/WifiCloudDetails;
             if-eqz v0, :do_cloud_discovery
@@ -62,19 +62,19 @@ val swiftBackupCloudWifiPatch = bytecodePatch(
             # Intent: If Firebase metadata is absent or missing a driveId, query the cloud client directly
             # for existing .wfi backup files (e.g. wifi_networks.wfi) across Google Drive, WebDAV, SMB, etc.
             :try_start_discovery
-            invoke-static {}, Lqb1;->m()Z
+            invoke-static {}, Ltd1;->n()Z
             move-result v0
             if-eqz v0, :return_null
 
-            invoke-static {}, Lqb1;->c()Ltb1;
+            invoke-static {}, Ltd1;->d()Lwd1;
             move-result-object v0
             if-eqz v0, :return_null
 
-            invoke-virtual {v0}, Ltb1;->l()Lui1;
+            invoke-virtual {v0}, Lwd1;->l()Lfl1;
             move-result-object v0
             if-eqz v0, :return_null
 
-            iget-object v0, v0, Lui1;->a:Ljava/util/List;
+            iget-object v0, v0, Lfl1;->a:Ljava/util/List;
             if-eqz v0, :return_null
 
             invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
@@ -84,16 +84,16 @@ val swiftBackupCloudWifiPatch = bytecodePatch(
             const/4 v1, 0x0
             invoke-interface {v0, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
             move-result-object v0
-            check-cast v0, Lpg1;
+            check-cast v0, Lni1;
             if-eqz v0, :return_null
 
-            iget-object v1, v0, Lpg1;->b:Ljava/lang/String;
+            iget-object v1, v0, Lni1;->b:Ljava/lang/String;
             if-eqz v1, :return_null
             invoke-virtual {v1}, Ljava/lang/String;->length()I
             move-result v2
             if-lez v2, :return_null
 
-            iget-wide v2, v0, Lpg1;->c:J
+            iget-wide v2, v0, Lni1;->c:J
             invoke-static {v2, v3}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
             move-result-object v2
             const/4 v3, 0x0
@@ -101,12 +101,12 @@ val swiftBackupCloudWifiPatch = bytecodePatch(
             invoke-direct {v0, v1, v2, v3}, Lorg/swiftapps/swiftbackup/model/firebase/WifiCloudDetails;-><init>(Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Integer;)V
 
             # Intent: Cache synthesized details into LocalDb / Firebase so subsequent lookups are instant
-            invoke-static {}, Lre3;->g()Lzc2;
+            invoke-static {}, Lkk3;->f()Lug2;
             move-result-object v1
             const-string v2, "wifi"
-            invoke-virtual {v1, v2}, Lzc2;->d(Ljava/lang/String;)Lzc2;
+            invoke-virtual {v1, v2}, Lug2;->d(Ljava/lang/String;)Lug2;
             move-result-object v1
-            invoke-static {v1, v0}, Lcf3;->c(Lzc2;Ljava/lang/Object;)Laf3;
+            invoke-static {v1, v0}, Lkl3;->c(Lug2;Ljava/lang/Object;)Lil3;
             :try_end_discovery
             .catch Ljava/lang/Throwable; {:try_start_discovery .. :try_end_discovery} :catch_discovery
 
