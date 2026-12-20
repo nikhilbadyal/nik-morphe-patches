@@ -20,8 +20,6 @@ import java.lang.reflect.Proxy;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -549,7 +547,8 @@ public final class LocalDb {
             out.write(bytes);
             out.getFD().sync();
         }
-        Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        // rename(2) atomically replaces the target within one directory; java.nio.file needs API 26 (lint NewApi).
+        if (!tmp.renameTo(target)) throw new java.io.IOException("Cannot replace " + target);
     }
 
     /** The self-contained journal is authoritative; JSON files are replaceable snapshots for inspection/recovery. */
