@@ -12,7 +12,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 /**
- * Login-free premium: V.getA→true + kb5.b never-null (offline anon seed) + xc4.j ignore-false.
+ * Login-free premium: V.getA→true + auth-state root never null (offline anon seed) + schedule bridge ignores false.
  * The seed writes the null-return register itself (it moved from v1 in 5.1.0 to v0 in 5.1.1) and borrows
  * one other low register for V.INSTANCE; schedule early-return sits before monitor-enter (no deadlock).
  * See analysis/swiftbackup/notes/offline-premium.md.
@@ -54,6 +54,6 @@ val swiftBackupPremiumPatch = bytecodePatch(
             :keep_enabled
             nop
         """.trimIndent())
-        println("SwiftBackup: xc4.j now ignores false (schedule engine hardening)")
+        println("SwiftBackup: schedule-engine bridge now ignores false (schedule engine hardening)")
     }
 }

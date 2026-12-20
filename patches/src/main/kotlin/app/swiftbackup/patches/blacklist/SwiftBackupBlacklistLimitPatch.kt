@@ -29,8 +29,10 @@ val swiftBackupBlacklistLimitPatch = bytecodePatch(
         val add = BlacklistAddLimitFingerprint.method
         val appMenu = BlacklistAppMenuLimitFingerprint.method
         val selection = BlacklistSelectionLimitFingerprint.method
-        val toolbar = BlacklistToolbarCountFingerprint.method
-        val dialog = BlacklistDialogCountFingerprint.method
+        val counters = BlacklistCounterFingerprint.matchAll().map { it.method }
+        if (counters.size != 2) {
+            throw PatchException("Blacklist counter: expected two selection counters, found ${counters.size}")
+        }
 
         fun MutableMethod.limitIndex(): Int {
             val matches = implementation!!.instructions.withIndex().filter { (_, instruction) ->
@@ -66,14 +68,17 @@ val swiftBackupBlacklistLimitPatch = bytecodePatch(
             val next = instructions.drop(call.index + 1).takeWhile {
                 it.opcode != Opcode.RETURN_OBJECT && it.opcode != Opcode.RETURN_VOID && it.opcode != Opcode.GOTO
             }
-            if (next.any { reads(it, register) }) {
-                throw PatchException("Blacklist counter: v$register is still read after Const.p")
+            // Until the register is overwritten, nothing in this branch may read the maximum again.
+            for (instruction in next) {
+                if (reads(instruction, register)) {
+                    throw PatchException("Blacklist counter: v$register is still read after Const.p")
+                }
+                if (instruction.opcode.setsRegister() && (instruction as? OneRegisterInstruction)?.registerA == register) break
             }
             return call.index to register
         }
 
-        val toolbarCall = toolbar.counterCall()
-        val dialogCall = dialog.counterCall()
+        val counterCalls = counters.map { it to it.counterCall() }
         val message = add.implementation!!.instructions.withIndex().single { (_, instruction) ->
             ((instruction as? ReferenceInstruction)?.reference as? StringReference)?.string == " (100/100)"
         }
@@ -84,7 +89,7 @@ val swiftBackupBlacklistLimitPatch = bytecodePatch(
             val register = (method.implementation!!.instructions[index] as OneRegisterInstruction).registerA
             method.replaceInstruction(index, "const/16 v$register, 0x3e8")
         }
-        for ((method, call) in listOf(toolbar to toolbarCall, dialog to dialogCall)) {
+        for ((method, call) in counterCalls) {
             method.addInstruction(call.first, "const/16 v${call.second}, 0x3e8")
         }
         val register = (message.value as OneRegisterInstruction).registerA
@@ -99,7 +104,7 @@ private fun reads(instruction: com.android.tools.smali.dexlib2.iface.instruction
     is com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction ->
         register in instruction.startRegister until instruction.startRegister + instruction.registerCount
     is com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction ->
-        instruction.registerB == register || (instruction.opcode.name.startsWith("IPUT") && instruction.registerA == register)
+        instruction.registerB == register || (instruction.opcode.name.startsWith("iput") && instruction.registerA == register)
     is OneRegisterInstruction -> !instruction.opcode.setsRegister() && instruction.registerA == register
     else -> false
 }

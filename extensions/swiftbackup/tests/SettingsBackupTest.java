@@ -1,5 +1,6 @@
 import android.app.ActivityThread;
 import android.content.Context;
+import app.morphe.extension.swiftbackup.AppBridge;
 import app.morphe.extension.swiftbackup.LocalDb;
 import app.morphe.extension.swiftbackup.SettingsBackup;
 import java.lang.reflect.*;
@@ -21,8 +22,8 @@ public final class SettingsBackupTest {
         reset.setAccessible(true);
         reset.invoke(null);
         ActivityThread.application = new Context();
-        n84.exported = "{\"settings\":{\"theme\":\"dark\"},\"favorites\":{\"items\":[]},\"blacklist\":{\"items\":[{\"packageName\":\"test.app\"}]}}";
-        n84.imported = null;
+        AppBridge.exported = "{\"settings\":{\"theme\":\"dark\"},\"favorites\":{\"items\":[]},\"blacklist\":{\"items\":[{\"packageName\":\"test.app\"}]}}";
+        AppBridge.imported = null;
         SettingsData.restores = 0;
         Field pause = SettingsBackup.class.getDeclaredField("restorePending");
         pause.setAccessible(true);
@@ -49,12 +50,12 @@ public final class SettingsBackupTest {
                 "automatic capture uses the complete native settings export");
         SettingsBackup.tick();
         check(snapshot.equals(LocalDb.settingsBackup()), "unchanged settings do not generate repeated snapshots");
-        n84.exported = "{\"settings\":\"invalid\"}";
+        AppBridge.exported = "{\"settings\":\"invalid\"}";
         boolean rejected = false;
         try { SettingsBackup.tick(); } catch (Exception expected) { rejected = true; }
         check(rejected && snapshot.equals(LocalDb.settingsBackup()), "malformed native export preserves the previous settings backup");
         restore(snapshot);
-        check(SettingsData.restores == 1 && new JSONObject(n84.imported).getJSONObject("settings").getString("theme").equals("dark"),
+        check(SettingsData.restores == 1 && new JSONObject(AppBridge.imported).getJSONObject("settings").getString("theme").equals("dark"),
                 "explicit restore delegates the validated snapshot to the native importer");
         for (String invalid : new String[]{null, "{}", "{\"version\":2,\"updatedAt\":1,\"settings\":{}}", "{\"version\":1,\"updatedAt\":1,\"settings\":{\"settings\":false}}"}) {
             rejected = false;
@@ -89,7 +90,7 @@ public final class SettingsBackupTest {
             preview.invoke(null, ActivityThread.application);
             check(android.app.AlertDialog.Builder.shown != null && prefs.getBoolean("enabled", false),
                     "opening restore preview leaves the persistent automatic-backup option enabled");
-            n84.exported = n84.exported.replace("dark", "light");
+            AppBridge.exported = AppBridge.exported.replace("dark", "light");
             SettingsBackup.tick();
             check(snapshot.equals(LocalDb.settingsBackup()), "restore preview temporarily pauses automatic capture");
             android.app.AlertDialog.Builder.shown.dismiss.onDismiss(null);
@@ -130,7 +131,11 @@ public final class SettingsBackupTest {
         export.t = "export_settings";
         export.k = 1;
         export.W = 0x7f0d0151; // segmented layout
-        export.b = new ed6() {};
+        export.R = true; // the app's settings fragment sets these on every row
+        export.S = false;
+        export.d = true; // export_settings already has its id
+        export.c = 42;
+        export.b = new Object(); // preference manager
         export.Y = adapter;
 
         java.util.List<Object> children = new java.util.ArrayList<>();
@@ -141,7 +146,7 @@ public final class SettingsBackupTest {
         export.a0 = parent;
 
         Object fragment = new Object() {
-            public Object k(String key) { return "export_settings".equals(key) ? export : null; }
+            public Object findPreference(String key) { return "export_settings".equals(key) ? export : null; }
             public Context getActivity() { return ActivityThread.application; }
         };
 
@@ -152,6 +157,9 @@ public final class SettingsBackupTest {
         check(row.W == 0x7f0d0151, "attached row inherits segmented card layout from export settings");
         check(row.R && !row.S, "attached row receives segmented card spacing flags");
         check(row.q == 0x7f080125 && row.r != null, "attached row receives native cloud upload icon");
+        check(row.k == export.k && row.b == export.b, "attached row takes export's order and preference manager");
+        check(row.c != 0 && row.c != export.c, "attached row gets its own stable id instead of export's");
+        check(row.f != null && row.f != export.f && row.a0 == parent, "attached row has its own listener and the shared parent");
         check(Boolean.TRUE.equals(notified[0]), "attaching row invalidates and rebuilds preference group adapter");
     }
 }

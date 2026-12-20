@@ -19,7 +19,7 @@ object PremiumGateFingerprint : Fingerprint(
 )
 
 /**
- * kb5.b(): auth-state root (cached anon else Firebase user else null; null poisons intro + exit guards).
+ * Auth-state root (cached anon else Firebase user else null; null poisons intro + exit guards).
  * Pinned by MFirebaseUser return + V.getNon/getInstance order — no obfuscated names.
  * See analysis/swiftbackup/notes/offline-premium.md.
  */
@@ -40,7 +40,7 @@ object AuthStateRootFingerprint : Fingerprint(
 )
 
 /**
- * hb5.a(): offline anon mint (pure local compute; same call real anon sign-in makes). Callee only, no standalone patch.
+ * Offline anon mint (pure local compute; same call real anon sign-in makes). Callee only, no standalone patch.
  * Pinned by two anon strings in smali order. See analysis/swiftbackup/notes/offline-premium.md.
  */
 object OfflineAnonMintFingerprint : Fingerprint(
@@ -54,7 +54,7 @@ object OfflineAnonMintFingerprint : Fingerprint(
 )
 
 /**
- * xc4.j(Z): schedule-engine bridge (V.setA + AlarmReceiver toggle).
+ * Schedule-engine bridge (V.setA + AlarmReceiver toggle).
  * Pinned by V.setA + DECLARED_SYNCHRONIZED exact-match (SYNCHRONIZED would fail) — no obfuscated names.
  * See analysis/swiftbackup/notes/offline-premium.md.
  */

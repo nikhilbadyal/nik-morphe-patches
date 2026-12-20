@@ -1,16 +1,16 @@
-# Blacklist limit (Swift Backup 5.1.1)
+# Blacklist limit (Swift Backup 5.1.x)
 
-The patch raises the shared limit for Hide and APK-only entries to 1,000. REA inspection of the
-stock APK identified six enforcement and counter sites:
+The patch raises the shared limit for Hide and APK-only entries to 1,000. Inspection of the
+stock APKs identified six enforcement and counter sites:
 
 | Site | Stock behavior | Patched behavior |
 | --- | --- | --- |
-| `iu0.a(BlacklistData)` | Keeps the first 100 entries when loading/saving | Keeps the first 1,000 |
-| `ss.onClick(View)` blacklist-screen branch | Allows adding only below 100; reports `(100/100)` | Allows adding below 1,000; reports `(1000/1000)` |
-| `gk.invokeSuspend(Object)` app-menu branch | Rejects a new entry at 100 | Rejects a new entry at 1,000 |
-| `xt0.onClick(DialogInterface, int, boolean)` | Disables confirmation above 100 and updates selection count | Allows confirmation through 1,000 and updates the count against 1,000 |
-| `wt0.invoke(Object)` blacklist branch | Toolbar counter uses 100 | Toolbar counter uses 1,000 |
-| `e7.invoke(Object)` blacklist branch | Initial selection dialog counter uses 100 | Initial selection dialog counter uses 1,000 |
+| Normalizer `static (BlacklistData) -> BlacklistData` | Keeps the first 100 entries when loading/saving | Keeps the first 1,000 |
+| Add button `onClick(View)` with the `(100/100)` message | Allows adding only below 100; reports `(100/100)` | Allows adding below 1,000; reports `(1000/1000)` |
+| App-menu coroutine `invokeSuspend(Object)` reading the list items | Rejects a new entry at 100 | Rejects a new entry at 1,000 |
+| Selection listener `onClick(DialogInterface, int, boolean)` | Disables confirmation above 100 and updates selection count | Allows confirmation through 1,000 and updates the count against 1,000 |
+| Toolbar counter, shared `invoke(Object)` lambda calling `Const.p` | Toolbar counter uses 100 | Toolbar counter uses 1,000 |
+| Initial dialog counter, shared `invoke(Object)` lambda calling `Const.p` | Initial selection dialog counter uses 100 | Initial selection dialog counter uses 1,000 |
 
 The patch preserves existing registers and instruction positions, validates exactly one limit constant
 per limit method, and resolves every fingerprint before changing instructions. Counter edits load 1,000 into
@@ -20,9 +20,9 @@ blacklist modes, authentication, or persistence.
 
 ## Reinstall recovery
 
-The stock `lu0.d(BlacklistData, boolean)` normalizes the list and writes it to local preferences under
+The stock repository setter `(BlacklistData, boolean)` normalizes the list and writes it to local preferences under
 the `blacklist_data` preference key. It skips the `blacklistApps` database write for anonymous users.
-`lu0.b()` also loads local preferences instead of fetching the database for anonymous users. Therefore
+The repository's on-demand loader also reads local preferences instead of fetching the database for anonymous users. Therefore
 the offline anonymous session used by the premium patch does not gain blacklist recovery merely by
 connecting the same Google Drive account again. The metadata journal patch cannot sync writes that
 the app never sends to its database.
@@ -37,7 +37,7 @@ export outside private app storage. Apply the limit patch before importing more 
 
 ## Verification
 
-Compile and apply the patch against the stock 5.1.1 APK with Morphe's `--validate` flag. Inspect the
+Compile and apply the patch against a stock 5.1.x APK with Morphe's `--validate` flag. Inspect the
 resulting APK to confirm all six methods use 1,000 and the blacklist-screen message no longer says
 100/100. Also apply it together with the existing Swift Backup patches to check composition.
 

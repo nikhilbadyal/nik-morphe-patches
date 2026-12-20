@@ -1,6 +1,6 @@
 # Swift Backup Patches
 
-Custom patches for **Swift Backup 5.1.1** (`org.swiftapps.swiftbackup`), compatible with [Morphe Manager](https://morphe.software).
+Custom patches for **Swift Backup 5.1.1 and 5.1.0** (`org.swiftapps.swiftbackup`), compatible with [Morphe Manager](https://morphe.software).
 
 Maintained by [nikhilbadyal](https://github.com/nikhilbadyal). AI was used in the development of these patches.
 
