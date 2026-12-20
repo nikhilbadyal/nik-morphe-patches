@@ -9,10 +9,10 @@ import java.util.Objects;
 
 /** Connects the native blacklist preferences and observers to the signed-in account's metadata. */
 public final class BlacklistSync {
-    // Resolve the app's 5.1.0 types lazily so loading the metadata journal doesn't initialize the blacklist repository.
+    // Resolve the app's 5.1.1 types lazily so loading the metadata journal doesn't initialize the blacklist repository.
     private static final class Native {
         static final String MODEL = "org.swiftapps.swiftbackup.blacklist.data.BlacklistData";
-        static final Class<?> REPO = type("gs0");
+        static final Class<?> REPO = type("lu0");
         static final Class<?> DATA = type(MODEL);
 
         private static Class<?> type(String name) {
@@ -32,7 +32,7 @@ public final class BlacklistSync {
 
     /** Never look up another account's list or treat the anonymous session as signed in. */
     private static String signedInUid() throws Exception {
-        Object user = Class.forName("d45").getMethod("a").invoke(null);
+        Object user = Class.forName("kb5").getMethod("b").invoke(null);
         if (user == null || Boolean.TRUE.equals(user.getClass().getMethod("isAnonymous").invoke(user))) return null;
         return (String) user.getClass().getMethod("getUid").invoke(user);
     }
@@ -40,7 +40,7 @@ public final class BlacklistSync {
     /** Use the same serializer as the native exporter, stripping the device's transient install status. */
     private static String encode(Object blacklist) throws Exception {
         if (blacklist == null) return "{}";
-        Object gson = Class.forName("w14").getMethod("d").invoke(null);
+        Object gson = Class.forName("n84").getMethod("d").invoke(null);
         String json = (String) gson.getClass().getMethod("i", Object.class).invoke(gson, blacklist);
         JSONObject value = new JSONObject(json);
         JSONObject entries = value.optJSONObject("dataMap");
@@ -56,7 +56,7 @@ public final class BlacklistSync {
     private static void apply(Object repo, String value) throws Exception {
         Object blacklist = null;
         if (value != null) {
-            Object gson = Class.forName("w14").getMethod("c").invoke(null);
+            Object gson = Class.forName("n84").getMethod("c").invoke(null);
             Method parse = gson.getClass().getMethod("c", String.class, Class.class);
             blacklist = parse.invoke(gson, value, Native.DATA);
         }
@@ -97,7 +97,7 @@ public final class BlacklistSync {
             if (uid == null) return false;
             Field current = Native.REPO.getDeclaredField("c");
             current.setAccessible(true);
-            Object normalized = Class.forName("es0").getMethod("a", Native.DATA).invoke(null, requested);
+            Object normalized = Class.forName("iu0").getMethod("a", Native.DATA).invoke(null, requested);
             if (normalized == null) {
                 // The native clear-all action intentionally replaces the entire list.
                 LocalDb.importBlacklist(uid, "{}");
@@ -118,7 +118,7 @@ public final class BlacklistSync {
                 return;
             }
             String name = (String) removed.getClass().getMethod("getPackageName").invoke(removed);
-            String key = (String) Class.forName("g00").getMethod("h", String.class).invoke(null, name);
+            String key = (String) Class.forName("u00").getMethod("h", String.class).invoke(null, name);
             publish(repo, uid, LocalDb.removeBlacklistApp(uid, key, encode(requested)));
         }
     }
@@ -128,7 +128,7 @@ public final class BlacklistSync {
         synchronized (repo) {
             String uid = signedInUid();
             if (uid != null) {
-                Object normalized = Class.forName("es0").getMethod("a", Native.DATA).invoke(null, requested);
+                Object normalized = Class.forName("iu0").getMethod("a", Native.DATA).invoke(null, requested);
                 LocalDb.importBlacklist(uid, encode(normalized));
             }
             Native.REPO.getMethod("d", Native.DATA, boolean.class).invoke(repo, requested, false);

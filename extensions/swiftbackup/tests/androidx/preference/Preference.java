@@ -3,7 +3,7 @@ package androidx.preference;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 
-/** Stub preference fixture matching the 5.1.0 APK members used by SettingsBackup. */
+/** Stub preference fixture matching the 5.1.1 APK members used by SettingsBackup. */
 public class Preference {
     public int W; // layout resource
     public int X;
@@ -23,7 +23,7 @@ public class Preference {
 
     public Preference(Context context) {}
 
-    // Obfuscated hierarchy attachment hook matching 5.1.0 Preference.k(h46)
+    // Obfuscated hierarchy attachment hook matching 5.1.1 Preference.k(ed6)
     public void k(Object manager) {
         this.b = manager;
     }

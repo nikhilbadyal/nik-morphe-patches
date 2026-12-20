@@ -92,7 +92,7 @@ public final class LocalDbTest {
         System.setProperty("test.external", directory.resolve("shared").toString());
         System.setProperty("test.access", "true");
         System.setProperty("test.mount", "mounted");
-        qb1.connected = false;
+        td1.connected = false;
         set("file", directory.resolve("private/morphe_local_db.json").toFile());
         set("helper", Cloud.class);
         set("repo", new Repo());
@@ -390,7 +390,7 @@ public final class LocalDbTest {
                 return response;
             }
         } : null);
-        qb1.connected = true;
+        td1.connected = true;
         Class<?> contextType = Class.forName("app.morphe.extension.swiftbackup.LocalDb$DriveContext");
         Object context = drive("getDriveContext", new Class<?>[]{});
         check(context != null, "reflective Drive context resolves the verified app member shapes");
@@ -409,7 +409,7 @@ public final class LocalDbTest {
         Http.replies.add(new Http(401, "expired"));
         Http.replies.add(new Http(200, "{\"files\":[]}"));
         Object absent = drive("findDriveFileId", new Class<?>[]{contextType, String.class}, context, "morphe_local_db.json");
-        check(absent == null && d04.refreshes == 1, "expired token refreshes once before a successful absence result");
+        check(absent == null && k64.refreshes == 1, "expired token refreshes once before a successful absence result");
         Http.replies.add(new Http(200, "{\"files\":[{\"id\":\"existing\"}]}"));
         Http.replies.add(new Http(200, ""));
         check(drive("gDriveDownload", new Class<?>[]{}) == null, "empty existing Drive catalog aborts sync rather than authorizing creation");
@@ -426,7 +426,7 @@ public final class LocalDbTest {
         // Verify WiFi cloud backup reconciliation: unindexed wifi_networks.wfi is discovered from Drive and populates metadata
         fresh();
         set("helper", null);
-        qb1.connected = true;
+        td1.connected = true;
         Map<String, Object> testTree = (Map<String, Object>) drive("fromJson", new Class<?>[]{Object.class},
                 new org.json.JSONObject("{\"users\":{\"test_user\":{\"cloud_v1\":{\"google_drive (test@gmailcom)\":{\"tags\":{}}}}}}"));
         Http.replies.add(new Http(200, "{\"files\":[{\"id\":\"wifi-drive-id-123\",\"size\":214533}]}"));
