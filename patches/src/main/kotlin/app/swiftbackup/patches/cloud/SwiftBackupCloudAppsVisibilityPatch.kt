@@ -11,13 +11,13 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 /**
  * Swift Backup filters cloud-synced apps against local blacklist ("Hide") and system-app
- * visibility rules in xc1.t. If a backed-up app is blacklisted or a system app when
- * show_system_apps is disabled, xc1.t drops it. This causes the Cloud Sync screen to show
+ * visibility rules in the cloud snapshot mapper. If a backed-up app is blacklisted or a system app when
+ * show_system_apps is disabled, the mapper drops it. This causes the Cloud Sync screen to show
  * "Apps (N)" on the tag summary card but "0 apps / No backups synced in cloud" when opened.
  *
- * This patch bypasses the blacklist/system filter in xc1.t so that all apps with valid
+ * This patch bypasses the blacklist/system filter in that mapper so that all apps with valid
  * cloud backups under the tag are visible and restorable from the Cloud Synced Apps list,
- * while leaving local app filtering (j65) completely intact.
+ * while leaving local app filtering completely intact.
  */
 @Suppress("unused")
 val swiftBackupCloudAppsVisibilityPatch = bytecodePatch(
@@ -30,14 +30,14 @@ val swiftBackupCloudAppsVisibilityPatch = bytecodePatch(
     execute {
         val method = CloudAppsFilterFingerprint.method
 
-        // Locate where cj.Companion.fromCloudBackups returned the app model.
+        // Locate where the app model's Companion.fromCloudBackups returned the app model.
         val fromCloudBackupsIndex = method.indexOfFirstInstructionOrThrow {
             opcode == Opcode.INVOKE_VIRTUAL && (this as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
                 ?.reference?.let { (it as? MethodReference)?.name == "fromCloudBackups" } == true
         }
 
-        // The u00.A(u00, packageName) filter is the first static call after the model is built.
-        // 5.1.1 added an unrelated static guard at method entry, so search from fromCloudBackups onward.
+        // The visibility filter (helper, packageName) is the first static call after the model is built.
+        // Search from fromCloudBackups onward: 5.1.1 added an unrelated static guard at method entry.
         val invokeIndex = method.indexOfFirstInstructionOrThrow(fromCloudBackupsIndex, Opcode.INVOKE_STATIC)
 
         // The move-result follows invoke-static, capturing the boolean filter outcome
@@ -45,9 +45,9 @@ val swiftBackupCloudAppsVisibilityPatch = bytecodePatch(
         val moveResult = method.getInstruction<OneRegisterInstruction>(moveResultIndex)
         val resultRegister = moveResult.registerA
 
-        // Replace u00.A and the intermediate getter setup with NOPs to avoid executing
+        // Replace the filter call and the intermediate getter setup with NOPs to avoid executing
         // unnecessary checks, then force the boolean filter register to 1 (true) so the
-        // method always returns the deserialized cj model.
+        // method always returns the deserialized app model.
         val setupStartIndex = fromCloudBackupsIndex + 2
         for (i in setupStartIndex..invokeIndex) {
             method.replaceInstruction(i, "nop")
